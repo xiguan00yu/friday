@@ -19,7 +19,7 @@
       linear-gradient(180deg,#04070f 0%,#070d1d 55%,#03050b 100%);
   }
   #stars{position:fixed;inset:0;pointer-events:none}
-  .grid{position:fixed;inset:0;pointer-events:none;opacity:.5;
+  .grid{position:fixed;inset:0;pointer-events:none;opacity:.22;
     background:
       linear-gradient(rgba(103,232,249,.045) 1px,transparent 1px),
       linear-gradient(90deg,rgba(103,232,249,.045) 1px,transparent 1px);
@@ -141,15 +141,53 @@
   <div class="hint">Tap the core</div>
 </main>
 <script>
-  // Starfield
-  const c=document.getElementById('stars'),x=c.getContext('2d');let stars=[];
+  let tx=0,ty=0,cx=0,cy=0;
+  // Starfield: layered stars, milky way band, shooting stars
+  const c=document.getElementById('stars'),x=c.getContext('2d');
+  let stars=[],band=[],meteors=[];
   function size(){c.width=innerWidth;c.height=innerHeight;
-    stars=Array.from({length:150},()=>({x:Math.random()*c.width,y:Math.random()*c.height,
-      r:Math.random()*1.3+.3,p:Math.random()*Math.PI*2,s:.4+Math.random()}));}
+    const cols=['255,255,255','186,230,253','254,243,199','221,214,254'];
+    stars=Array.from({length:420},()=>({x:Math.random()*c.width,y:Math.random()*c.height,
+      r:Math.pow(Math.random(),2.2)*1.9+.25,p:Math.random()*Math.PI*2,s:.3+Math.random()*1.4,
+      col:cols[Math.random()*cols.length|0]}));
+    // Milky way: dense faint stars along a diagonal band
+    band=Array.from({length:900},()=>{
+      const t=Math.random(),bx=t*c.width*1.25-c.width*.12;
+      const by=c.height*.92-t*c.height*.95+(Math.random()+Math.random()+Math.random()-1.5)*c.height*.085;
+      return{x:bx,y:by,r:Math.random()*.85+.15,p:Math.random()*Math.PI*2,s:.2+Math.random()*.8,
+        col:cols[Math.random()*cols.length|0]};});}
   size();addEventListener('resize',size);
-  (function draw(t){x.clearRect(0,0,c.width,c.height);
-    for(const s of stars){const a=.25+.65*Math.abs(Math.sin(t*.0006*s.s+s.p));
-      x.beginPath();x.arc(s.x+cx*s.r*9,s.y+cy*s.r*7,s.r,0,7);x.fillStyle=`rgba(190,235,255,${a})`;x.fill();}
+  function spawnMeteor(){
+    meteors.push({x:c.width*(.25+Math.random()*.7),y:Math.random()*c.height*.32,
+      vx:-(5+Math.random()*5),vy:2.6+Math.random()*2.2,life:1});
+    setTimeout(spawnMeteor,2600+Math.random()*5200);}
+  setTimeout(spawnMeteor,1400);
+  (function draw(t){
+    x.clearRect(0,0,c.width,c.height);
+    // milky way glow
+    const g=x.createLinearGradient(0,c.height,c.width,0);
+    g.addColorStop(0,'rgba(56,130,246,0)');g.addColorStop(.42,'rgba(125,180,252,.10)');
+    g.addColorStop(.55,'rgba(196,181,253,.13)');g.addColorStop(.68,'rgba(125,211,252,.07)');
+    g.addColorStop(1,'rgba(56,130,246,0)');
+    x.save();x.translate(c.width/2,c.height/2);x.rotate(-.62);
+    x.fillStyle=g;x.fillRect(-c.width,-c.height*.17,c.width*2,c.height*.34);x.restore();
+    for(const s of band){const a=.12+.4*Math.abs(Math.sin(t*.0005*s.s+s.p));
+      x.beginPath();x.arc(s.x+cx*s.r*5,s.y+cy*s.r*4,s.r,0,7);
+      x.fillStyle=`rgba(${s.col},${a})`;x.fill();}
+    for(const s of stars){const a=.3+.7*Math.abs(Math.sin(t*.0007*s.s+s.p));
+      if(s.r>1.45){x.beginPath();x.arc(s.x+cx*s.r*9,s.y+cy*s.r*7,s.r*3.4,0,7);
+        x.fillStyle=`rgba(${s.col},${a*.13})`;x.fill();}
+      x.beginPath();x.arc(s.x+cx*s.r*9,s.y+cy*s.r*7,s.r,0,7);
+      x.fillStyle=`rgba(${s.col},${a})`;x.fill();}
+    meteors=meteors.filter(m=>m.life>0);
+    for(const m of meteors){
+      const tail=13,gr=x.createLinearGradient(m.x,m.y,m.x-m.vx*tail,m.y-m.vy*tail);
+      gr.addColorStop(0,`rgba(255,255,255,${.95*m.life})`);
+      gr.addColorStop(.25,`rgba(165,243,252,${.55*m.life})`);
+      gr.addColorStop(1,'rgba(165,243,252,0)');
+      x.strokeStyle=gr;x.lineWidth=2;x.lineCap='round';
+      x.beginPath();x.moveTo(m.x,m.y);x.lineTo(m.x-m.vx*tail,m.y-m.vy*tail);x.stroke();
+      m.x+=m.vx;m.y+=m.vy;m.life-=.012;}
     requestAnimationFrame(draw);})(0);
   // Waveform bars
   const w=document.getElementById('waveform');
@@ -170,7 +208,6 @@
   stage.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();wake();}});
 
   // 3D parallax: pointer + device tilt
-  let tx=0,ty=0,cx=0,cy=0;
   addEventListener('pointermove',e=>{
     tx=(e.clientX/innerWidth-.5)*2; ty=(e.clientY/innerHeight-.5)*2;});
   addEventListener('deviceorientation',e=>{
