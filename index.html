@@ -63,14 +63,14 @@
   .ripple{position:absolute;inset:24%;border-radius:50%;border:1.5px solid rgba(103,232,249,.65);
     animation:ripple 3.8s ease-out infinite;pointer-events:none}
   .ripple.r2{animation-delay:1.9s}
-  @keyframes spin{to{transform:rotate(360deg)}}
-  @keyframes spinRev{to{transform:rotate(-360deg)}}
+  @keyframes spin{from{transform:translateZ(var(--z,0px)) rotate(0)}to{transform:translateZ(var(--z,0px)) rotate(360deg)}}
+  @keyframes spinRev{from{transform:translateZ(var(--z,0px)) rotate(0)}to{transform:translateZ(var(--z,0px)) rotate(-360deg)}}
   @keyframes breathe{
-    0%,100%{transform:scale(1);filter:brightness(.92)}
-    50%{transform:scale(1.07);filter:brightness(1.18)}
+    0%,100%{transform:translateZ(var(--z,0px)) scale(1);filter:brightness(.92)}
+    50%{transform:translateZ(var(--z,0px)) scale(1.07);filter:brightness(1.18)}
   }
   @keyframes corePulse{0%,100%{transform:scale(.92);opacity:.85}50%{transform:scale(1.14);opacity:1}}
-  @keyframes ripple{0%{transform:scale(.62);opacity:.8}75%{opacity:.14}100%{transform:scale(1.62);opacity:0}}
+  @keyframes ripple{0%{transform:translateZ(26px) scale(.62);opacity:.8}75%{opacity:.14}100%{transform:translateZ(26px) scale(1.62);opacity:0}}
   .burst{position:absolute;inset:24%;border-radius:50%;border:2px solid rgba(207,250,254,.95);pointer-events:none;
     animation:burst .9s ease-out forwards}
   @keyframes burst{0%{transform:scale(.6);opacity:1}100%{transform:scale(2);opacity:0}}
@@ -90,11 +90,33 @@
   @keyframes blink{0%,100%{opacity:.5}50%{opacity:1}}
   .hint{margin-top:18px;font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:rgba(165,220,255,.42)}
   @media (max-width:560px){.top,.bottom{padding:0 26px}.top span:last-child,.bottom span:last-child{display:none}}
+  
+  /* --- 3D depth layer --- */
+  .nebula{position:fixed;border-radius:50%;filter:blur(70px);pointer-events:none;will-change:transform}
+  .nebula.n1{width:56vmax;height:56vmax;left:-14vmax;top:-20vmax;background:radial-gradient(circle,rgba(14,116,233,.34),transparent 65%);transform:translate(calc(var(--mx,0)*22px),calc(var(--my,0)*16px))}
+  .nebula.n2{width:48vmax;height:48vmax;right:-16vmax;bottom:-18vmax;background:radial-gradient(circle,rgba(139,92,246,.30),transparent 65%);transform:translate(calc(var(--mx,0)*-30px),calc(var(--my,0)*-20px))}
+  .nebula.n3{width:34vmax;height:34vmax;left:34vw;top:52vh;background:radial-gradient(circle,rgba(34,211,238,.20),transparent 65%);transform:translate(calc(var(--mx,0)*14px),calc(var(--my,0)*10px))}
+  main{perspective:1100px}
+  .stage{transform-style:preserve-3d;transform:rotateX(calc(var(--my,0)*-9deg)) rotateY(calc(var(--mx,0)*11deg));transition:transform .25s ease-out}
+  .stage .ticks{--z:-46px}
+  .stage .dash1{--z:-28px}
+  .stage .orbit{--z:-12px}
+  .stage .arc{--z:6px}
+  .stage .arc2{--z:20px}
+  .stage .halo{--z:34px}
+  .stage .core{transform:translateZ(72px);box-shadow:0 34px 60px rgba(2,20,50,.75),0 0 70px rgba(56,189,248,.55),inset -18px -22px 38px rgba(2,60,110,.55),inset 14px 16px 30px rgba(255,255,255,.5)}
+  .floor{width:min(58vw,270px);height:44px;margin:-16px auto 4px;border-radius:50%;
+    background:radial-gradient(ellipse at center,rgba(103,232,249,.42),rgba(56,189,248,.14) 55%,transparent 72%);
+    filter:blur(9px);transform:translate(calc(var(--mx,0)*-12px),0) scaleX(calc(1 - var(--my,0)*.06));opacity:.9}
+  h1,.sub,.status,.waveform,.expand{transform:translateZ(40px)}
+  .vignette{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 44%,transparent 46%,rgba(1,4,12,.72) 100%)}
   @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
 <body>
 <canvas id="stars"></canvas>
+<div class="nebula n1"></div><div class="nebula n2"></div><div class="nebula n3"></div>
+<div class="vignette"></div>
 <div class="grid"></div>
 <div class="hud"><i></i><i></i><i></i><i></i></div>
 <div class="top mono"><span>F.R.I.D.A.Y. // System Online</span><span>Neural Core · v1.0</span></div>
@@ -110,6 +132,7 @@
     <div class="ring halo"></div>
     <div class="core"></div>
   </div>
+  <div class="floor"></div>
   <h1>FRIDAY</h1>
   <div class="expand mono">Female Replacement Intelligent Digital Assistant Youth</div>
   <p class="sub">Your personal AI assistant.</p>
@@ -126,7 +149,7 @@
   size();addEventListener('resize',size);
   (function draw(t){x.clearRect(0,0,c.width,c.height);
     for(const s of stars){const a=.25+.65*Math.abs(Math.sin(t*.0006*s.s+s.p));
-      x.beginPath();x.arc(s.x,s.y,s.r,0,7);x.fillStyle=`rgba(190,235,255,${a})`;x.fill();}
+      x.beginPath();x.arc(s.x+cx*s.r*9,s.y+cy*s.r*7,s.r,0,7);x.fillStyle=`rgba(190,235,255,${a})`;x.fill();}
     requestAnimationFrame(draw);})(0);
   // Waveform bars
   const w=document.getElementById('waveform');
@@ -145,6 +168,20 @@
   }
   stage.addEventListener('click',wake);
   stage.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();wake();}});
+
+  // 3D parallax: pointer + device tilt
+  let tx=0,ty=0,cx=0,cy=0;
+  addEventListener('pointermove',e=>{
+    tx=(e.clientX/innerWidth-.5)*2; ty=(e.clientY/innerHeight-.5)*2;});
+  addEventListener('deviceorientation',e=>{
+    if(e.gamma==null)return;
+    tx=Math.max(-1,Math.min(1,e.gamma/28));
+    ty=Math.max(-1,Math.min(1,(e.beta-42)/28));});
+  (function tilt(){
+    cx+=(tx-cx)*.055; cy+=(ty-cy)*.055;
+    document.documentElement.style.setProperty('--mx',cx.toFixed(3));
+    document.documentElement.style.setProperty('--my',cy.toFixed(3));
+    requestAnimationFrame(tilt);})();
 </script>
 </body>
 </html>
