@@ -3,55 +3,148 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Friday — Personal AI Assistant</title>
-<meta name="description" content="Friday is a personal AI assistant. Always on, always listening.">
+<title>FRIDAY — Personal AI Assistant</title>
+<meta name="description" content="FRIDAY is a personal AI assistant. Always on. Always listening.">
 <style>
-  *{box-sizing:border-box}
-  body{margin:0;min-height:100vh;display:grid;place-items:center;background:radial-gradient(1000px 600px at 50% -10%,#1d2a52 0%,#0b1020 60%);color:#e8ecf8;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;overflow:hidden}
-  main{text-align:center;padding:32px 24px;max-width:640px}
-  .orb-wrap{position:relative;width:190px;height:190px;margin:0 auto 30px;display:grid;place-items:center}
-  .wave{position:absolute;inset:0;border-radius:50%;border:1.5px solid rgba(125,211,252,.5);animation:ripple 3.6s ease-out infinite}
-  .wave:nth-child(2){animation-delay:1.2s}
-  .wave:nth-child(3){animation-delay:2.4s}
-  @keyframes ripple{
-    0%{transform:scale(.42);opacity:.85}
-    70%{opacity:.18}
-    100%{transform:scale(1);opacity:0}
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{--cyan:#67e8f9;--blue:#38bdf8;--violet:#a78bfa;--ink:#e6f4ff}
+  html,body{height:100%}
+  body{
+    min-height:100vh;display:grid;place-items:center;overflow:hidden;color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    background:
+      radial-gradient(900px 560px at 50% 38%,rgba(56,189,248,.20),transparent 60%),
+      radial-gradient(700px 500px at 82% 88%,rgba(167,139,250,.16),transparent 60%),
+      radial-gradient(600px 420px at 12% 85%,rgba(34,211,238,.10),transparent 60%),
+      linear-gradient(180deg,#04070f 0%,#070d1d 55%,#03050b 100%);
   }
-  .orb{position:relative;width:92px;height:92px;border-radius:50%;display:grid;place-items:center;
-    background:radial-gradient(circle at 35% 32%,rgba(224,242,254,.95),rgba(125,211,252,.55) 42%,rgba(2,132,199,.28) 72%,rgba(2,132,199,.08));
-    border:1.5px solid rgba(186,230,253,.75);
-    animation:breathe 3.6s ease-in-out infinite}
-  .core{width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 38% 35%,#f0f9ff,#7dd3fc 55%,#0284c7);animation:core 3.6s ease-in-out infinite}
+  #stars{position:fixed;inset:0;pointer-events:none}
+  .grid{position:fixed;inset:0;pointer-events:none;opacity:.5;
+    background:
+      linear-gradient(rgba(103,232,249,.045) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(103,232,249,.045) 1px,transparent 1px);
+    background-size:56px 56px;
+    -webkit-mask-image:radial-gradient(720px 520px at 50% 46%,#000 30%,transparent 78%);
+            mask-image:radial-gradient(720px 520px at 50% 46%,#000 30%,transparent 78%);}
+  .hud{position:fixed;inset:18px;pointer-events:none;opacity:.85}
+  .hud i{position:absolute;width:26px;height:26px;border:1.5px solid rgba(103,232,249,.55)}
+  .hud i:nth-child(1){top:0;left:0;border-right:0;border-bottom:0}
+  .hud i:nth-child(2){top:0;right:0;border-left:0;border-bottom:0}
+  .hud i:nth-child(3){bottom:0;left:0;border-right:0;border-top:0}
+  .hud i:nth-child(4){bottom:0;right:0;border-left:0;border-top:0}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.22em;text-transform:uppercase}
+  .top{position:fixed;top:30px;left:0;right:0;display:flex;justify-content:space-between;padding:0 44px;font-size:10.5px;color:rgba(165,220,255,.62)}
+  .bottom{position:fixed;bottom:30px;left:0;right:0;display:flex;justify-content:space-between;padding:0 44px;font-size:10.5px;color:rgba(165,220,255,.45)}
+  main{position:relative;text-align:center;padding:24px;z-index:2}
+  .stage{position:relative;width:min(72vw,330px);aspect-ratio:1;margin:0 auto 8px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .ring{position:absolute;border-radius:50%;inset:0}
+  .ticks{inset:0;opacity:.75;
+    background:repeating-conic-gradient(from 0deg,rgba(103,232,249,.85) 0deg .7deg,transparent .7deg 6deg);
+    -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 13px),#000 calc(100% - 12px));
+            mask:radial-gradient(farthest-side,transparent calc(100% - 13px),#000 calc(100% - 12px));
+    animation:spin 90s linear infinite}
+  .dash1{inset:7.5%;border:1.5px dashed rgba(103,232,249,.5);animation:spinRev 46s linear infinite}
+  .arc{inset:13.5%;border:2px solid transparent;border-top-color:var(--cyan);border-right-color:rgba(167,139,250,.8);
+    filter:drop-shadow(0 0 7px rgba(103,232,249,.8));animation:spin 14s linear infinite}
+  .arc2{inset:19%;border:1.5px solid transparent;border-bottom-color:rgba(56,189,248,.9);border-left-color:rgba(103,232,249,.35);
+    filter:drop-shadow(0 0 6px rgba(56,189,248,.7));animation:spinRev 9s linear infinite}
+  .orbit{inset:10.5%;animation:spin 11s linear infinite}
+  .orbit b{position:absolute;top:-4px;left:50%;width:8px;height:8px;margin-left:-4px;border-radius:50%;
+    background:#e0faff;box-shadow:0 0 14px 4px rgba(103,232,249,.85)}
+  .halo{inset:23%;background:radial-gradient(circle,rgba(56,189,248,.34),rgba(56,189,248,.10) 55%,transparent 72%);
+    animation:breathe 3.8s ease-in-out infinite}
+  .core{position:absolute;inset:31%;border-radius:50%;display:grid;place-items:center;
+    background:radial-gradient(circle at 38% 32%,rgba(240,253,255,.98),rgba(165,243,252,.85) 30%,rgba(56,189,248,.55) 58%,rgba(3,105,161,.35) 82%,rgba(2,32,71,.15));
+    border:1.5px solid rgba(207,250,254,.9);
+    animation:breathe 3.8s ease-in-out infinite}
+  .core::after{content:"";width:34%;height:34%;border-radius:50%;
+    background:radial-gradient(circle at 40% 35%,#fff,#bae6fd 55%,#0284c7);
+    box-shadow:0 0 22px rgba(186,230,253,.95);animation:corePulse 3.8s ease-in-out infinite}
+  .ripple{position:absolute;inset:24%;border-radius:50%;border:1.5px solid rgba(103,232,249,.65);
+    animation:ripple 3.8s ease-out infinite;pointer-events:none}
+  .ripple.r2{animation-delay:1.9s}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @keyframes spinRev{to{transform:rotate(-360deg)}}
   @keyframes breathe{
-    0%,100%{transform:scale(1);box-shadow:0 0 26px rgba(56,189,248,.35),inset 0 0 22px rgba(125,211,252,.35)}
-    50%{transform:scale(1.09);box-shadow:0 0 64px rgba(56,189,248,.65),inset 0 0 34px rgba(125,211,252,.6)}
+    0%,100%{transform:scale(1);filter:brightness(.92)}
+    50%{transform:scale(1.07);filter:brightness(1.18)}
   }
-  @keyframes core{
-    0%,100%{transform:scale(1);opacity:.85}
-    50%{transform:scale(1.22);opacity:1}
-  }
-  h1{font-size:64px;line-height:1;margin:0 0 10px;letter-spacing:3px;font-weight:700}
-  .sub{font-size:19px;opacity:.85;margin:0 0 26px}
-  .status{display:inline-flex;align-items:center;gap:9px;padding:9px 18px;border:1px solid rgba(148,163,184,.35);border-radius:999px;font-size:15px;background:rgba(15,23,42,.55)}
-  .dot{width:10px;height:10px;border-radius:50%;background:#4ade80;box-shadow:0 0 10px #4ade80;animation:blink 3.6s ease-in-out infinite}
-  @keyframes blink{0%,100%{opacity:.55}50%{opacity:1}}
-  .dots::after{content:"";animation:dots 1.8s steps(4) infinite}
-  @keyframes dots{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
-  footer{margin-top:44px;font-size:13px;opacity:.5;letter-spacing:1px}
-  @media (prefers-reduced-motion:reduce){.wave,.orb,.core,.dot,.dots::after{animation:none}}
+  @keyframes corePulse{0%,100%{transform:scale(.92);opacity:.85}50%{transform:scale(1.14);opacity:1}}
+  @keyframes ripple{0%{transform:scale(.62);opacity:.8}75%{opacity:.14}100%{transform:scale(1.62);opacity:0}}
+  .burst{position:absolute;inset:24%;border-radius:50%;border:2px solid rgba(207,250,254,.95);pointer-events:none;
+    animation:burst .9s ease-out forwards}
+  @keyframes burst{0%{transform:scale(.6);opacity:1}100%{transform:scale(2);opacity:0}}
+  h1{font-size:clamp(44px,11vw,68px);font-weight:200;letter-spacing:.42em;text-indent:.42em;line-height:1;
+    background:linear-gradient(180deg,#ffffff,#a5f3fc 55%,#38bdf8);-webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 0 18px rgba(56,189,248,.35))}
+  .expand{margin-top:12px;font-size:10.5px;color:rgba(165,220,255,.6)}
+  .sub{margin-top:16px;font-size:17px;font-weight:300;letter-spacing:.14em;color:rgba(230,244,255,.88)}
+  .waveform{display:flex;gap:4px;justify-content:center;align-items:center;height:26px;margin:24px auto 14px}
+  .waveform span{width:3px;border-radius:2px;background:linear-gradient(180deg,var(--cyan),var(--violet));
+    box-shadow:0 0 8px rgba(103,232,249,.6);animation:bars 1.5s ease-in-out infinite}
+  @keyframes bars{0%,100%{height:6px;opacity:.55}50%{height:24px;opacity:1}}
+  .status{display:inline-flex;align-items:center;gap:10px;padding:10px 20px;border-radius:999px;
+    border:1px solid rgba(103,232,249,.35);background:rgba(8,20,40,.55);backdrop-filter:blur(8px);
+    font-size:13px;letter-spacing:.28em;text-transform:uppercase;color:#cffafe}
+  .dot{width:8px;height:8px;border-radius:50%;background:#4ade80;box-shadow:0 0 12px #4ade80;animation:blink 3.8s ease-in-out infinite}
+  @keyframes blink{0%,100%{opacity:.5}50%{opacity:1}}
+  .hint{margin-top:18px;font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:rgba(165,220,255,.42)}
+  @media (max-width:560px){.top,.bottom{padding:0 26px}.top span:last-child,.bottom span:last-child{display:none}}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
 <body>
+<canvas id="stars"></canvas>
+<div class="grid"></div>
+<div class="hud"><i></i><i></i><i></i><i></i></div>
+<div class="top mono"><span>F.R.I.D.A.Y. // System Online</span><span>Neural Core · v1.0</span></div>
+<div class="bottom mono"><span>friday.is-a.bot</span><span>Signal · Encrypted</span></div>
 <main>
-  <div class="orb-wrap" aria-hidden="true">
-    <div class="wave"></div><div class="wave"></div><div class="wave"></div>
-    <div class="orb"><div class="core"></div></div>
+  <div class="stage" id="stage" role="button" aria-label="Wake Friday" tabindex="0">
+    <div class="ring ticks"></div>
+    <div class="ring dash1"></div>
+    <div class="ring orbit"><b></b></div>
+    <div class="ring arc"></div>
+    <div class="ring arc2"></div>
+    <div class="ripple"></div><div class="ripple r2"></div>
+    <div class="ring halo"></div>
+    <div class="core"></div>
   </div>
   <h1>FRIDAY</h1>
+  <div class="expand mono">Female Replacement Intelligent Digital Assistant Youth</div>
   <p class="sub">Your personal AI assistant.</p>
-  <div class="status"><span class="dot"></span><span>Listening<span class="dots"></span></span></div>
-  <footer>friday.is-a.bot</footer>
+  <div class="waveform" id="waveform" aria-hidden="true"></div>
+  <div class="status"><span class="dot"></span><span id="statusText">Listening</span></div>
+  <div class="hint">Tap the core</div>
 </main>
+<script>
+  // Starfield
+  const c=document.getElementById('stars'),x=c.getContext('2d');let stars=[];
+  function size(){c.width=innerWidth;c.height=innerHeight;
+    stars=Array.from({length:150},()=>({x:Math.random()*c.width,y:Math.random()*c.height,
+      r:Math.random()*1.3+.3,p:Math.random()*Math.PI*2,s:.4+Math.random()}));}
+  size();addEventListener('resize',size);
+  (function draw(t){x.clearRect(0,0,c.width,c.height);
+    for(const s of stars){const a=.25+.65*Math.abs(Math.sin(t*.0006*s.s+s.p));
+      x.beginPath();x.arc(s.x,s.y,s.r,0,7);x.fillStyle=`rgba(190,235,255,${a})`;x.fill();}
+    requestAnimationFrame(draw);})(0);
+  // Waveform bars
+  const w=document.getElementById('waveform');
+  for(let i=0;i<27;i++){const s=document.createElement('span');
+    s.style.animationDelay=(Math.abs(i-13)*.07)+'s';
+    s.style.animationDuration=(1.1+Math.random()*.7)+'s';w.appendChild(s);}
+  // Wake interaction
+  const stage=document.getElementById('stage'),status=document.getElementById('statusText');
+  const lines=['Yes, boss?','At your service.','How can I help?','Always listening.'];
+  let n=0,timer;
+  function wake(){
+    const b=document.createElement('div');b.className='burst';stage.appendChild(b);
+    setTimeout(()=>b.remove(),950);
+    status.textContent=lines[n++%lines.length];
+    clearTimeout(timer);timer=setTimeout(()=>status.textContent='Listening',3200);
+  }
+  stage.addEventListener('click',wake);
+  stage.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();wake();}});
+</script>
 </body>
 </html>
